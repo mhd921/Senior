@@ -24,7 +24,7 @@ const allowedOrigins = (process.env.CORS_ORIGINS || "")
 
 app.use(cors({
   origin: allowedOrigins.length ? (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin)) callback(null, true);
+    if (!origin || allowedOrigins.includes("*") || allowedOrigins.includes(origin)) callback(null, true);
     else callback(new Error("Not allowed by CORS"));
   } : true,
 }));
