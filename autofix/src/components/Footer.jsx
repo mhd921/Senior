@@ -72,11 +72,6 @@ export default function Footer() {
 
           <ul className="space-y-3 text-white/60">
             <li>
-              <Link to="/contact" className="hover:text-red-400">
-                Contact Us
-              </Link>
-            </li>
-            <li>
               <Link to="/login" className="hover:text-red-400">
                 Login
               </Link>

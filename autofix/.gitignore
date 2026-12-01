@@ -12,6 +12,15 @@ dist
 dist-ssr
 *.local
 
+# Local environment variables
+.env
+.env.*
+*.env
+
+# Uploaded and generated content
+public/backend/uploads/
+dist/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

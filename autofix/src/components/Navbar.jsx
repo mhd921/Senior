@@ -18,17 +18,16 @@ export default function Navbar() {
 
         {/* Links */}
         <nav className="hidden md:flex items-center gap-8 text-white/80 font-medium">
-          <Link to="/" className="hover:text-red-400">Home</Link>
+          <Link to="/home" className="hover:text-red-400">Home</Link>
           <Link to="/rent" className="hover:text-red-400">Rent a Car</Link>
           <Link to="/buy" className="hover:text-red-400">Buy a Car</Link>
           <Link to="/service" className="hover:text-red-400">Car Service</Link>
           <Link to="/insurance" className="hover:text-red-400">Insurance</Link>
-          <Link to="/contact" className="hover:text-red-400">Contact</Link>
         </nav>
 
         {/* Button */}
         <Link
-          to="/login"
+          to="/"
           className="rounded-xl bg-gradient-to-r from-red-700 to-red-500 px-5 py-2 font-bold text-white hover:scale-105 transition"
         >
           Login

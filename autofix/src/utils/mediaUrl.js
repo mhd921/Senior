@@ -13,5 +13,17 @@ export function resolveMediaUrl(value) {
     return `${API_BASE}${normalized}`;
   }
 
+  if (normalized.startsWith("uploads/")) {
+    return `${API_BASE}/${normalized}`;
+  }
+
+  if (normalized.startsWith("/images/")) {
+    return `${API_BASE}${normalized}`;
+  }
+
+  if (normalized.startsWith("images/")) {
+    return `${API_BASE}/${normalized}`;
+  }
+
   return normalized;
 }

@@ -8,7 +8,7 @@ const router = express.Router();
 
 let cachedStaffTableName = null;
 
-async function ensureStaffAuthSchema(tableName) {
+async function ensureAuthPasswordSchema(tableName) {
   const [columns] = await pool.query(
     `
       SELECT column_name
@@ -28,6 +28,32 @@ async function ensureStaffAuthSchema(tableName) {
       `ALTER TABLE ${tableName} ADD COLUMN password VARCHAR(255) NULL`
     );
   }
+}
+
+async function verifyAndMigratePassword({ tableName, idField, idValue, inputPassword, storedPassword }) {
+  if (typeof storedPassword !== "string" || storedPassword.length === 0) {
+    return false;
+  }
+
+  // Preferred path: bcrypt hashes.
+  try {
+    const isBcryptMatch = await bcrypt.compare(inputPassword, storedPassword);
+    if (isBcryptMatch) return true;
+  } catch {
+    // Ignore malformed hash and try legacy fallback.
+  }
+
+  // Legacy compatibility: allow plain-text password once, then migrate to bcrypt.
+  if (inputPassword === storedPassword) {
+    const hashed = await bcrypt.hash(inputPassword, 10);
+    await pool.query(
+      `UPDATE ${tableName} SET password = ? WHERE ${idField} = ?`,
+      [hashed, idValue]
+    );
+    return true;
+  }
+
+  return false;
 }
 
 async function resolveStaffTableName() {
@@ -130,7 +156,6 @@ router.post("/login", async (req, res) => {
       idField = "admin_id";
     } else if (normalizedRole === "staff") {
       tableName = await resolveStaffTableName();
-      await ensureStaffAuthSchema(tableName);
       idField = "staff_id";
     } else {
       return res.status(400).json({
@@ -138,6 +163,8 @@ router.post("/login", async (req, res) => {
         message: "Invalid role.",
       });
     }
+
+    await ensureAuthPasswordSchema(tableName);
 
     const [rows] = await pool.query(
       `SELECT * FROM ${tableName} WHERE email = ? LIMIT 1`,
@@ -154,15 +181,13 @@ router.post("/login", async (req, res) => {
     const user = rows[0];
     const passwordHash = user.password ?? user.password_hash ?? user.pass_hash;
 
-    if (typeof passwordHash !== "string" || passwordHash.length === 0) {
-      console.error(`Login error: Missing password hash for ${tableName} record.`);
-      return res.status(500).json({
-        success: false,
-        message: "Server error during login.",
-      });
-    }
-
-    const isMatch = await bcrypt.compare(password, passwordHash);
+    const isMatch = await verifyAndMigratePassword({
+      tableName,
+      idField,
+      idValue: user[idField],
+      inputPassword: password,
+      storedPassword: passwordHash,
+    });
 
     if (!isMatch) {
       return res.status(401).json({

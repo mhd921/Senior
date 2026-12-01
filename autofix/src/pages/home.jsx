@@ -150,7 +150,7 @@ export default function HomePage() {
             <div className="mt-8 flex flex-wrap gap-4">
               <Link
                 to="/buy"
-                className="rounded-2xl bg-gradient-to-r from-red-700 via-red-500 to-red-700 px-8 py-4 text-lg font-bold text-white shadow-lg shadow-red-900/30 transition hover:scale-[1.02]"
+                className="rounded-2xl bg-gradient-to-r from-white-700 via-white-500 to-white-700 px-8 py-4 text-lg font-bold text-white shadow-lg shadow-red-900/30 transition hover:scale-[1.02]"
               >
                 Explore Cars
               </Link>

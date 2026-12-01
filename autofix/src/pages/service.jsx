@@ -80,6 +80,8 @@ const SERVICE_OPTIONS = [
     description: "Transmission behavior, fluid level, and shift diagnostics.",
     Icon: Cog,
   },
+  
+
 ];
 
 const BENEFITS = [
@@ -98,6 +100,7 @@ const BENEFITS = [
     description: "Your satisfaction is our priority. We care about your ride.",
     Icon: ShieldCheck,
   },
+   
 ];
 
 function resolveUserFromStorage() {

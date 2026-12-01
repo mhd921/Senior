@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { CalendarDays, Fuel, MapPin, ShieldCheck, Sparkles, TimerReset } from "lucide-react";
+import CarCardSlider from "../components/CarCardSlider";
 import "./buy.css";
 
 const API_BASE = "http://localhost:5000";
@@ -297,11 +298,13 @@ export default function RentPage() {
               <p style={{ textAlign: "center", fontSize: "22px" }}>No rental cars found.</p>
             ) : (
               <div className="rent-cars-grid">
-                {filteredCars.slice(0, 9).map((car) => {
-                  const mainImage =
+                {filteredCars.map((car) => {
+                  const carImages =
                     Array.isArray(car.images) && car.images.length > 0
-                      ? car.images[0]
-                      : car.image || "/images/cars/default-car.jpg";
+                      ? car.images
+                      : car.image
+                        ? [car.image]
+                        : [];
 
                   const rate = Math.max(45, Math.round(Number(car.price || 0) * 0.0025));
                   const isSelected = String(selectedCarId) === String(car.car_id);
@@ -317,10 +320,9 @@ export default function RentPage() {
                       }}
                     >
                       <div className="car-image-wrap">
-                        <img
-                          src={mainImage}
-                          alt={`${car.brand_name} ${car.model}`}
-                          className="car-image"
+                        <CarCardSlider
+                          images={carImages}
+                          name={`${car.brand_name} ${car.model}`}
                         />
                       </div>
 

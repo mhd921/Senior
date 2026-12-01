@@ -29,6 +29,7 @@ function App() {
         <Route path="/details/:id" element={<CarDetailsPage />} />
         <Route path="/checkout/:id" element={<CheckoutPage />} />
         <Route path="/offer/:id" element={<OfferPage />} />
+        
          
       </Routes>
     </BrowserRouter>
