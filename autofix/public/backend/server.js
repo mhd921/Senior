@@ -40,12 +40,8 @@ console.log("✓ Car routes mounted at /api");
 
 const distPath = path.resolve(__dirname, "..", "..", "dist");
 app.use(express.static(distPath));
-app.get("/", (req, res, next) => {
-  res.sendFile(path.join(distPath, "index.html"), (error) => {
-    if (error) next(error);
-  });
-});
-app.get("/{*splat}", (req, res, next) => {
+app.use((req, res, next) => {
+  if (req.method !== "GET") return next();
   if (req.path.startsWith("/api/") || req.path.startsWith("/uploads/") || req.path.startsWith("/images/")) {
     return res.status(404).json({ message: "Not found" });
   }
