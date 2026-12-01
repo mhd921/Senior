@@ -17,7 +17,17 @@ console.log("carRoutes.stack:", carRoutes.stack ? "exists" : "missing");
 
 const app = express();
 
-app.use(cors());
+const allowedOrigins = (process.env.CORS_ORIGINS || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.use(cors({
+  origin: allowedOrigins.length ? (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) callback(null, true);
+    else callback(new Error("Not allowed by CORS"));
+  } : true,
+}));
 app.use(express.json());
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 app.use("/images", express.static(path.join(__dirname, "..", "images")));
@@ -31,6 +41,17 @@ console.log("✓ Auth routes mounted at /api/auth");
 
 app.use("/api", carRoutes);
 console.log("✓ Car routes mounted at /api");
+
+const distPath = path.resolve(__dirname, "..", "..", "dist");
+app.use(express.static(distPath));
+app.get("/{*splat}", (req, res) => {
+  if (req.path.startsWith("/api/") || req.path.startsWith("/uploads/") || req.path.startsWith("/images/")) {
+    return res.status(404).json({ message: "Not found" });
+  }
+  res.sendFile(path.join(distPath, "index.html"), (error) => {
+    if (error) res.status(404).json({ message: "Frontend build not found. Run npm run build." });
+  });
+});
 
 const PORT = process.env.PORT || 5000;
 
