@@ -32,10 +32,6 @@ app.use(express.json());
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 app.use("/images", express.static(path.join(__dirname, "..", "images")));
 
-app.get("/", (req, res) => {
-  res.json({ message: "AutoFix backend is running." });
-});
-
 app.use("/api/auth", authRoutes);
 console.log("✓ Auth routes mounted at /api/auth");
 
@@ -44,7 +40,12 @@ console.log("✓ Car routes mounted at /api");
 
 const distPath = path.resolve(__dirname, "..", "..", "dist");
 app.use(express.static(distPath));
-app.get("/{*splat}", (req, res) => {
+app.get("/", (req, res, next) => {
+  res.sendFile(path.join(distPath, "index.html"), (error) => {
+    if (error) next(error);
+  });
+});
+app.get("/{*splat}", (req, res, next) => {
   if (req.path.startsWith("/api/") || req.path.startsWith("/uploads/") || req.path.startsWith("/images/")) {
     return res.status(404).json({ message: "Not found" });
   }
